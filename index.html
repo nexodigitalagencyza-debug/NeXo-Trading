@@ -43,7 +43,6 @@
         <h1>NeXo</h1>
         <p>Botswana Green AI Terminal</p>
         <input type="password" id="passwordInput" placeholder="Enter Access Key">
-        <input type="text" id="apiKeyInput" placeholder="Enter Gemini API Key">
         <button onclick="login()">Access Terminal</button>
         <div id="loginError" class="error-text">Invalid Access Key. Please try again.</div>
     </div>
@@ -74,33 +73,28 @@
     </div>
 
     <script>
+        // Hardcoded Password
         const ACCESS_PASSWORD = "GWPYBTIFOTWBY1!w";
-        const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
+        
+        // Hardcoded API Key (As requested)
+        const GEMINI_API_KEY = "AQ.Ab8RN6J5nmU99Pc9dq58rBizO3O1GVWgDQFa5IHGljG7QcUSnA";
+        
+        // Gemini 1.5 Flash is the most stable free model endpoint
+        const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent";
 
         let base64Image = "";
-        let currentApiKey = "";
 
         function login() {
             const pass = document.getElementById('passwordInput').value;
-            const apiKey = document.getElementById('apiKeyInput').value;
 
-            if (pass === ACCESS_PASSWORD && apiKey.length > 10) {
-                localStorage.setItem('nexo_api_key', apiKey);
-                currentApiKey = apiKey;
-                
+            if (pass === ACCESS_PASSWORD) {
                 document.getElementById('loginScreen').style.display = 'none';
                 document.getElementById('terminal').style.display = 'block';
             } else {
                 document.getElementById('loginError').style.display = 'block';
+                document.getElementById('passwordInput').value = '';
             }
         }
-
-        window.onload = function() {
-            const savedKey = localStorage.getItem('nexo_api_key');
-            if (savedKey) {
-                document.getElementById('apiKeyInput').value = savedKey;
-            }
-        };
 
         document.getElementById('imageInput').addEventListener('change', function(event) {
             const file = event.target.files[0];
@@ -126,6 +120,7 @@
                         document.getElementById('analyzeBtn').style.display = 'block';
                         document.getElementById('resultPanel').style.display = 'none';
                         
+                        // Gemini requires only the base64 data
                         base64Image = compressedDataUrl.split(',')[1];
                     };
                     img.src = e.target.result;
@@ -136,7 +131,6 @@
 
         async function analyzeChart() {
             if (!base64Image) return alert("Please upload an image first.");
-            if (!currentApiKey) return alert("Please refresh and enter your API key.");
 
             document.getElementById('loading').style.display = 'block';
             document.getElementById('resultPanel').style.display = 'none';
@@ -155,22 +149,21 @@
 **5. RISK WARNING:** What invalidates this setup?`;
 
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 20000);
+            const timeoutId = setTimeout(() => controller.abort(), 25000); // 25 second timeout
 
             try {
-                // FIX: Key is now sent in the header (x-goog-api-key) instead of the URL
+                // Sending key in Header (Required for AQ. keys)
                 const response = await fetch(GEMINI_API_URL, {
                     method: 'POST',
                     mode: 'cors',
                     headers: { 
                         'Content-Type': 'application/json',
-                        'x-goog-api-key': currentApiKey
+                        'x-goog-api-key': GEMINI_API_KEY
                     },
                     signal: controller.signal,
                     body: JSON.stringify({
                         contents: [{ parts: [{ text: promptText }, { inline_data: { mime_type: "image/jpeg", data: base64Image } }] }],
                         generationConfig: {
-                            thinkingConfig: { thinkingLevel: "low" },
                             maxOutputTokens: 1024
                         }
                     })
