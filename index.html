@@ -76,11 +76,11 @@
         // Hardcoded Password
         const ACCESS_PASSWORD = "GWPYBTIFOTWBY1!w";
         
-        // Hardcoded API Key (As requested)
+        // Hardcoded API Key
         const GEMINI_API_KEY = "AQ.Ab8RN6J5nmU99Pc9dq58rBizO3O1GVWgDQFa5IHGljG7QcUSnA";
         
-        // Gemini 1.5 Flash is the most stable free model endpoint
-        const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent";
+        // Updated to gemini-2.5-flash (1.5 is retired)
+        const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
 
         let base64Image = "";
 
@@ -120,7 +120,6 @@
                         document.getElementById('analyzeBtn').style.display = 'block';
                         document.getElementById('resultPanel').style.display = 'none';
                         
-                        // Gemini requires only the base64 data
                         base64Image = compressedDataUrl.split(',')[1];
                     };
                     img.src = e.target.result;
@@ -149,10 +148,9 @@
 **5. RISK WARNING:** What invalidates this setup?`;
 
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 25000); // 25 second timeout
+            const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 seconds timeout
 
             try {
-                // Sending key in Header (Required for AQ. keys)
                 const response = await fetch(GEMINI_API_URL, {
                     method: 'POST',
                     mode: 'cors',
@@ -164,6 +162,7 @@
                     body: JSON.stringify({
                         contents: [{ parts: [{ text: promptText }, { inline_data: { mime_type: "image/jpeg", data: base64Image } }] }],
                         generationConfig: {
+                            thinkingConfig: { thinkingLevel: "low" },
                             maxOutputTokens: 1024
                         }
                     })
@@ -180,7 +179,7 @@
             } catch (error) {
                 clearTimeout(timeoutId);
                 if (error.name === 'AbortError') {
-                    alert("System Error: Connection timed out.");
+                    alert("System Error: Connection timed out. Google's servers might be busy.");
                 } else {
                     alert("System Error: " + error.message);
                 }
