@@ -43,7 +43,7 @@
         <h1>NeXo</h1>
         <p>Botswana Green AI Terminal</p>
         <input type="password" id="passwordInput" placeholder="Enter Access Key">
-        <input type="text" id="apiKeyInput" placeholder="Enter DeepSeek API Key">
+        <input type="text" id="apiKeyInput" placeholder="Enter OpenRouter API Key">
         <button onclick="login()">Access Terminal</button>
         <div id="loginError" class="error-text">Invalid Access Key. Please try again.</div>
     </div>
@@ -75,12 +75,8 @@
 
     <script>
         const ACCESS_PASSWORD = "GWPYBTIFOTWBY1!w";
-        
-        // You can paste your DeepSeek API key here if you don't want to type it every time
         let currentApiKey = ""; 
-
-        // DeepSeek API endpoint (OpenAI-compatible)
-        const DEEPSEEK_API_URL = "https://api.deepseek.com/chat/completions";
+        const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
 
         let base64Image = "";
 
@@ -131,7 +127,7 @@
 
         async function analyzeChart() {
             if (!base64Image) return alert("Please upload an image first.");
-            if (!currentApiKey) return alert("Please enter your DeepSeek API key.");
+            if (!currentApiKey) return alert("Please enter your OpenRouter API key.");
 
             document.getElementById('loading').style.display = 'block';
             document.getElementById('resultPanel').style.display = 'none';
@@ -150,10 +146,10 @@
 **5. RISK WARNING:** What invalidates this setup?`;
 
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 30000);
+            const timeoutId = setTimeout(() => controller.abort(), 45000);
 
             try {
-                const response = await fetch(DEEPSEEK_API_URL, {
+                const response = await fetch(OPENROUTER_API_URL, {
                     method: 'POST',
                     headers: { 
                         'Content-Type': 'application/json',
@@ -161,16 +157,13 @@
                     },
                     signal: controller.signal,
                     body: JSON.stringify({
-                        model: "deepseek-flash",
+                        model: "nvidia/nemotron-nano-12b-v2-vl:free",
                         messages: [
                             {
                                 role: "user",
                                 content: [
                                     { type: "text", text: promptText },
-                                    { 
-                                        type: "image_url", 
-                                        image_url: { url: base64Image } 
-                                    }
+                                    { type: "image_url", image_url: { url: base64Image } }
                                 ]
                             }
                         ],
