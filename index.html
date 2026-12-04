@@ -12,8 +12,8 @@
         #loginScreen { background-color: var(--bg-panel); padding: 40px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 10px 40px rgba(0, 255, 102, 0.1); text-align: center; width: 100%; max-width: 400px; }
         #loginScreen h1 { color: var(--accent-green); margin-bottom: 10px; font-size: 32px; letter-spacing: 3px; text-shadow: 0 0 10px rgba(0, 255, 102, 0.4); }
         #loginScreen p { color: var(--text-muted); margin-bottom: 25px; font-size: 14px; }
-        input[type="password"] { width: 100%; padding: 14px; background-color: var(--bg-main); border: 1px solid var(--border-color); color: var(--accent-green); border-radius: 6px; margin-bottom: 20px; font-size: 16px; outline: none; transition: border 0.3s, box-shadow 0.3s; text-align: center; letter-spacing: 2px; }
-        input[type="password"]:focus { border-color: var(--accent-green); box-shadow: 0 0 10px rgba(0, 255, 102, 0.2); }
+        input[type="password"], input[type="text"] { width: 100%; padding: 14px; background-color: var(--bg-main); border: 1px solid var(--border-color); color: var(--accent-green); border-radius: 6px; margin-bottom: 20px; font-size: 16px; outline: none; transition: border 0.3s, box-shadow 0.3s; text-align: center; letter-spacing: 2px; }
+        input[type="password"]:focus, input[type="text"]:focus { border-color: var(--accent-green); box-shadow: 0 0 10px rgba(0, 255, 102, 0.2); }
         #terminal { display: none; background-color: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8); width: 100%; max-width: 1000px; overflow: hidden; margin: 20px; }
         .header { display: flex; justify-content: space-between; align-items: center; padding: 20px 25px; border-bottom: 1px solid var(--border-color); background-color: rgba(10, 32, 19, 0.8); backdrop-filter: blur(10px); }
         .header h1 { color: var(--accent-green); font-size: 22px; letter-spacing: 2px; text-shadow: 0 0 8px rgba(0, 255, 102, 0.3); }
@@ -43,6 +43,7 @@
         <h1>NeXo</h1>
         <p>Botswana Green AI Terminal</p>
         <input type="password" id="passwordInput" placeholder="Enter Access Key">
+        <input type="text" id="apiKeyInput" placeholder="Enter DeepSeek API Key">
         <button onclick="login()">Access Terminal</button>
         <div id="loginError" class="error-text">Invalid Access Key. Please try again.</div>
     </div>
@@ -74,19 +75,25 @@
 
     <script>
         const ACCESS_PASSWORD = "GWPYBTIFOTWBY1!w";
-        const GEMINI_API_KEY = "AQ.Ab8RN6J5nmU99Pc9dq58rBizO3O1GVWgDQFa5IHGljG7QcUSnA";
-        const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+        
+        // You can paste your DeepSeek API key here if you don't want to type it every time
+        let currentApiKey = ""; 
+
+        // DeepSeek API endpoint (OpenAI-compatible)
+        const DEEPSEEK_API_URL = "https://api.deepseek.com/chat/completions";
 
         let base64Image = "";
 
         function login() {
             const pass = document.getElementById('passwordInput').value;
-            if (pass === ACCESS_PASSWORD) {
+            const apiKey = document.getElementById('apiKeyInput').value;
+
+            if (pass === ACCESS_PASSWORD && apiKey.length > 10) {
+                currentApiKey = apiKey;
                 document.getElementById('loginScreen').style.display = 'none';
                 document.getElementById('terminal').style.display = 'block';
             } else {
                 document.getElementById('loginError').style.display = 'block';
-                document.getElementById('passwordInput').value = '';
             }
         }
 
@@ -114,7 +121,7 @@
                         document.getElementById('analyzeBtn').style.display = 'block';
                         document.getElementById('resultPanel').style.display = 'none';
                         
-                        base64Image = compressedDataUrl.split(',')[1];
+                        base64Image = compressedDataUrl;
                     };
                     img.src = e.target.result;
                 };
@@ -124,6 +131,7 @@
 
         async function analyzeChart() {
             if (!base64Image) return alert("Please upload an image first.");
+            if (!currentApiKey) return alert("Please enter your DeepSeek API key.");
 
             document.getElementById('loading').style.display = 'block';
             document.getElementById('resultPanel').style.display = 'none';
@@ -145,21 +153,28 @@
             const timeoutId = setTimeout(() => controller.abort(), 30000);
 
             try {
-                // FIX: URL without ?key= AND header with x-goog-api-key
-                const response = await fetch(GEMINI_API_URL, {
+                const response = await fetch(DEEPSEEK_API_URL, {
                     method: 'POST',
-                    mode: 'cors',
                     headers: { 
                         'Content-Type': 'application/json',
-                        'x-goog-api-key': GEMINI_API_KEY
+                        'Authorization': `Bearer ${currentApiKey}`
                     },
                     signal: controller.signal,
                     body: JSON.stringify({
-                        contents: [{ parts: [{ text: promptText }, { inline_data: { mime_type: "image/jpeg", data: base64Image } }] }],
-                        generationConfig: {
-                            thinkingConfig: { thinkingLevel: "low" },
-                            maxOutputTokens: 1024
-                        }
+                        model: "deepseek-flash",
+                        messages: [
+                            {
+                                role: "user",
+                                content: [
+                                    { type: "text", text: promptText },
+                                    { 
+                                        type: "image_url", 
+                                        image_url: { url: base64Image } 
+                                    }
+                                ]
+                            }
+                        ],
+                        max_tokens: 1024
                     })
                 });
 
@@ -168,7 +183,7 @@
                 const data = await response.json();
                 if (data.error) throw new Error(data.error.message);
 
-                const aiText = data.candidates[0].content.parts[0].text;
+                const aiText = data.choices[0].message.content;
                 document.getElementById('aiResponse').innerText = aiText;
                 document.getElementById('resultPanel').style.display = 'flex';
             } catch (error) {
