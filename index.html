@@ -77,8 +77,8 @@
         const ACCESS_PASSWORD = "GWPYBTIFOTWBY1!w";
         let currentApiKey = ""; 
         
-        // Using Gemini 2.5 Flash which supports Vision
-        const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+        // FIX: Updated to the currently supported gemini-3.5-flash-lite model
+        const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
         let base64Image = "";
 
@@ -88,7 +88,6 @@
 
             if (pass === ACCESS_PASSWORD && apiKey.length > 10) {
                 currentApiKey = apiKey;
-                // Save key so you don't have to type it every time
                 localStorage.setItem('nexo_api_key', apiKey); 
                 
                 document.getElementById('loginScreen').style.display = 'none';
@@ -98,7 +97,6 @@
             }
         }
 
-        // Auto-fill key if saved
         window.onload = function() {
             const savedKey = localStorage.getItem('nexo_api_key');
             if (savedKey) {
@@ -159,7 +157,7 @@
 **5. RISK WARNING:** What invalidates this setup?`;
 
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 25000);
+            const timeoutId = setTimeout(() => controller.abort(), 30000);
 
             try {
                 const response = await fetch(GEMINI_API_URL, {
