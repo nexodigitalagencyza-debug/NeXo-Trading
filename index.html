@@ -77,7 +77,6 @@
         const ACCESS_PASSWORD = "GWPYBTIFOTWBY1!w";
         let currentApiKey = ""; 
         
-        // FIX: Updated to the currently supported gemini-3.5-flash-lite model
         const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
         let base64Image = "";
@@ -145,16 +144,21 @@
             document.getElementById('analyzeBtn').disabled = true;
             document.getElementById('analyzeBtn').innerText = "Processing...";
 
-            const promptText = `You are NeXo, an elite quantitative trading AI. Analyze the uploaded screenshot. Provide your response in this exact format (use markdown bolding):
-**1. MARKET CONTEXT:** Identify asset and trend.
-**2. TECHNICAL SIGNALS:** Patterns, S/R, indicators.
-**3. PREDICTION:** Next move (Bullish/Bearish/Sideways) + Confidence %.
-**4. TRADE SETUP:**
-- Action: 
-- Entry: 
-- Stop Loss: 
-- Take Profit: 
-**5. RISK WARNING:** What invalidates this setup?`;
+            // THE STRATEGIC PROMPT
+            const promptText = `You are NeXo, an elite, professional quantitative trading AI and risk manager. Analyze the uploaded screenshot of the market. 
+
+            Be extremely direct. I want to know EXACTLY what to do to win this trade. 
+
+            Format your response exactly like this:
+
+            **1. FINAL VERDICT:** State clearly: "BUY", "SELL", or "DO NOT TRADE".
+            **2. CONVICTION LEVEL:** State a percentage (e.g., 85%) based on how clear the chart is.
+            **3. THE STRATEGY:** Explain the setup in 2 sentences (e.g., "Price bounced off the 15m support. RSI is oversold.").
+            **4. VISUAL DRAWING (Mental Map):** Tell me exactly where to draw my lines on my chart:
+               - 🟢 GO LONG IF IT HITS: [Exact Entry Price]
+               - 🛑 STOP LOSS (Cut loss here): [Exact Price]
+               - 🎯 TAKE PROFIT (Cash out here): [Exact Price]
+            **5. THE "ALWAYS WIN" RULE:** Give me the most important rule to follow for this specific trade so I don't lose my money (e.g., "Do not enter until the 15m candle closes green").`;
 
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 30000);
