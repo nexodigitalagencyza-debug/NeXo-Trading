@@ -144,21 +144,21 @@
             document.getElementById('analyzeBtn').disabled = true;
             document.getElementById('analyzeBtn').innerText = "Processing...";
 
-            // THE STRATEGIC PROMPT
-            const promptText = `You are NeXo, an elite, professional quantitative trading AI and risk manager. Analyze the uploaded screenshot of the market. 
-
-            Be extremely direct. I want to know EXACTLY what to do to win this trade. 
+            // THE STRICT PROMPT
+            const promptText = `You are NeXo, an elite quantitative trading AI. I am uploading a specific chart screenshot. 
+            
+            CRITICAL RULE: You MUST read the exact numbers, prices, and indicators visible in THIS SPECIFIC IMAGE. Do not give a generic answer.
 
             Format your response exactly like this:
 
-            **1. FINAL VERDICT:** State clearly: "BUY", "SELL", or "DO NOT TRADE".
-            **2. CONVICTION LEVEL:** State a percentage (e.g., 85%) based on how clear the chart is.
-            **3. THE STRATEGY:** Explain the setup in 2 sentences (e.g., "Price bounced off the 15m support. RSI is oversold.").
-            **4. VISUAL DRAWING (Mental Map):** Tell me exactly where to draw my lines on my chart:
-               - 🟢 GO LONG IF IT HITS: [Exact Entry Price]
-               - 🛑 STOP LOSS (Cut loss here): [Exact Price]
-               - 🎯 TAKE PROFIT (Cash out here): [Exact Price]
-            **5. THE "ALWAYS WIN" RULE:** Give me the most important rule to follow for this specific trade so I don't lose my money (e.g., "Do not enter until the 15m candle closes green").`;
+            **1. SCREENSHOT READOUT:** Tell me the exact Current Price shown on the screen, and the exact value of the indicator at the bottom (e.g., StochRSI). This proves you read the image.
+            **2. SUPPORT & RESISTANCE:** Identify the exact high and low prices visible on this specific chart.
+            **3. FINAL VERDICT:** State clearly: "BUY", "SELL", or "DO NOT TRADE".
+            **4. VISUAL DRAWING:**
+               - 🟢 ENTRY PRICE: 
+               - 🛑 STOP LOSS: 
+               - 🎯 TAKE PROFIT: 
+            **5. THE STRATEGY:** In 2 sentences, explain why based on the chart's pattern.`;
 
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 30000);
